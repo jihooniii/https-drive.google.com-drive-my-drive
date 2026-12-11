@@ -11,6 +11,6 @@
 
 ## Codex(ChatGPT 구독)와 협업 — `협업/README.md`
 - Codex에 맡길 일(그림 생성, ChatGPT로 하던 작업)은: `codex` MCP 도구가 보이면 직접 호출하고 결과를 받아 이어서 작업한다 (컴퓨터에서 연 Claude만 해당)
-- Codex는 **0.153.4 고정**(이후 버전엔 `mcp-server` 없음). Codex 업데이트를 하거나 권하지 않는다. 그림은 Codex, commit·push는 Claude가 한다
+- `codex` MCP는 `npx @openai/codex@0.153.4 mcp-server`로 따로 띄운다(이후 버전엔 `mcp-server` 없음). 설치된 Codex는 최신으로 업데이트해도 된다. 그림은 Codex, commit·push는 Claude가 한다
 - 도구가 없으면(클라우드·휴대폰): `협업/요청/YYYY-MM-DD_제목.md`를 형식대로 쓰고 push → 한지훈에게 "Codex에게 '협업 요청 처리해줘'라고 해주세요"라고 안내
 - "Codex 결과 확인해줘"를 들으면 pull 후 `협업/결과/`와 결과물을 확인해 이어서 작업
