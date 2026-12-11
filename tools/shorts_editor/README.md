@@ -20,7 +20,8 @@
 
 ## Claude가 내용 → Codex가 그림 → 편집기에서 영상
 1. Claude에게: "○○ 주제로 쇼츠 짜줘" → `shorts/EP###_제목/`에 `episode.json`(6컷 내용 + 컷별 그림 설명)과 `그림요청.json`이 올라옴
-2. Codex에게 (이 저장소를 연 상태로): **"shorts/EP###_제목 그림 만들어줘"** → Codex가 `AGENTS.md` 지침대로 `images/cut01.png …` 생성
+2. **그림은 Claude가 OpenAI로 직접 생성** (`make_images.mjs`, 한지훈 OpenAI 계정 요금) → `images/cut01.png …`까지 올라옴
+   - 대신 Codex에게 (이 저장소를 연 상태로): **"shorts/EP###_제목 그림 만들어줘"** → Codex가 `AGENTS.md` 지침대로 `images/cut01.png …` 생성
 3. 편집기: `JSON 열기` → `episode.json`, `그림 한꺼번에 넣기` → `images/` 그림 전체 선택 → 컷마다 자동 배치
 4. 편집기에서 직접 쓴 에피소드도 `그림 요청서` 버튼으로 같은 요청서를 저장해 Codex에 줄 수 있습니다
 - 그림체는 편집기 왼쪽 `그림 스타일`(또는 episode.json의 `style`) 한 곳에서 바꿉니다
