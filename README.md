@@ -22,6 +22,7 @@
 - 1편 초안(서현역): `04_글감/상권리포트_01_서현역/` (원고 + 이미지 카드 9장 + 발행본)
 - 🖼️ 이미지 카드 자동 생성기: `tools/card_maker/README.md`
 - 🎬 쇼츠 편집기 (세로 영상 만들기): `tools/shorts_editor/README.md` — `index.html`을 크롬으로 열면 끝
+- 🎨 쇼츠 그림: Claude가 `shorts/`에 내용·그림 설명 작성 → Codex가 `AGENTS.md` 지침대로 그림 생성
 
 ## 글 한 편 쓰는 순서 (약 40~60분)
 

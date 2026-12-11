@@ -64,6 +64,8 @@ textarea.f{min-height:76px;resize:vertical}
   <button class="btn" id="bJson">JSON 저장</button>
   <button class="btn" id="bSrt">자막 SRT</button>
   <button class="btn" id="bTts">읽기 원고</button>
+  <button class="btn" id="bImgReq">그림 요청서</button>
+  <label class="btn" style="margin:0;display:inline-flex;align-items:center;color:inherit;font-size:15px">그림 한꺼번에 넣기<input type="file" id="fImgs" accept="image/*,video/*" multiple hidden></label>
   <button class="btn hide" id="bInstall">컴퓨터 앱으로 설치</button>
   <button class="btn rec" id="bExport">● 영상 만들기</button>
 </header>
@@ -80,6 +82,10 @@ textarea.f{min-height:76px;resize:vertical}
     <label for="aBgm">배경음악</label><input class="f" type="file" id="aBgm" accept="audio/*">
     <label for="aVol">배경음악 크기 <span id="volV">15%</span></label><input type="range" id="aVol" min="0" max="100" value="15" style="width:100%;accent-color:var(--rec)">
     <p class="hint">녹음은 컷 1 시작에 맞춰 함께 재생됩니다.</p>
+    <h2 style="margin-top:18px">그림</h2>
+    <label for="style">그림 스타일 (모든 컷 공통)</label><textarea class="f" id="style"></textarea>
+    <label for="dim">배경 어둡기 <span id="dimV">62%</span></label><input type="range" id="dim" min="0" max="90" value="62" style="width:100%;accent-color:var(--rec)">
+    <p class="hint">그림 파일 이름을 cut01.png, cut02.png … 로 맞추면 「그림 한꺼번에 넣기」로 컷마다 자동 배치됩니다.</p>
     <h2 style="margin-top:18px">점검</h2>
     <ul id="checks"></ul>
   </section>
@@ -109,6 +115,7 @@ textarea.f{min-height:76px;resize:vertical}
     <label for="tts">읽는 대로 (녹음·TTS용)</label><textarea class="f" id="tts" placeholder="비우면 자막을 그대로 씁니다"></textarea>
     <div class="row"><button class="btn sm hide" id="speak">미리 듣기</button><button class="btn sm" id="ttsAuto">숫자 → 읽는 말로 채우기</button></div>
     <label for="src">출처 · 기준 시점</label><input class="f" id="src">
+    <label for="img">그림 설명 <span class="hint">Codex가 그릴 장면 · 글자 넣지 않기</span></label><textarea class="f" id="img" placeholder="예: 아침 햇살 속 서현역 앞 상가 거리, 헬스장 유리창 너머 운동하는 사람들 실루엣"></textarea>
     <label for="media">배경 사진·영상 (선택)</label><input class="f" type="file" id="media" accept="image/*,video/*">
     <div class="row"><button class="btn sm" id="mClear">배경 지우기</button><span class="hint" id="mName"></span></div>
   </section>
@@ -120,15 +127,16 @@ const W=1080,H=1920,TOP=260,BOT=H-420;
 const C={bg1:'#0b111c',bg2:'#17243a',ink:'#ffffff',ink2:'#b8c3d1',acc:'#4c9bff',down:'#ff5a52',line:'#2a3a52',brand:'복부동산 중개법인'};
 const KIND={hook:'훅',number:'숫자',bars:'막대',compare:'비교',text:'문장',outro:'마무리'};
 const SRC='경기도시장상권진흥원 추정매출 · 최근 1년 = 2024.3Q~2025.2Q';
-const SAMPLE={title:'서현역 헬스장 매출 +89%',series:'동네 숫자',cuts:[
- {kind:'hook',dur:5,head:'서현역 ==헬스장== 매출',big:'+89%',sub:'1년 만에',rows:'',nar:'서현역 헬스장 매출, 1년 만에 89% 늘었습니다.',tts:'서현역 헬스장 매출, 일 년 만에 팔십구 퍼센트 늘었습니다.',src:SRC},
- {kind:'number',dur:7,head:'서현 일대 ==전체 매출==',big:'−1.8%',sub:'경기도 상권 절반은 −4.8% 이상 감소',rows:'',nar:'서현 일대 전체 매출은 1.8% 줄었습니다. 경기도 상권 절반이 4.8% 넘게 빠진 걸 보면 선방이죠.',tts:'서현 일대 전체 매출은 일 점 팔 퍼센트 줄었습니다. 경기도 상권 절반이 사 점 팔 퍼센트 넘게 빠진 걸 보면 선방이죠.',src:SRC},
- {kind:'bars',dur:8,head:'오른 업종: ==병원 · 운동 · 미용==',big:'',sub:'최근 1년 추정매출 증감',rows:'헬스장|+89.0%\n피부미용|+38.7%\n제과점|+38.0%\n동물병원|+34.9%\n한의원|+27.3%',nar:'오른 업종은 헬스장, 피부미용, 제과점, 동물병원, 한의원 순입니다.',tts:'',src:SRC},
- {kind:'bars',dur:7,head:'내린 업종: ==저녁 상권 · 학원==',big:'',sub:'최근 1년 추정매출 증감',rows:'생맥주 전문점|−29.4%\n외국어학원|−24.1%\n노래연습장|−24.0%\n중식|−22.8%',nar:'반대로 생맥주집과 노래방, 외국어학원은 20% 넘게 줄었습니다.',tts:'반대로 생맥주집과 노래방, 외국어학원은 이십 퍼센트 넘게 줄었습니다.',src:SRC},
- {kind:'number',dur:8,head:'그래도 한식은 ==경기도 1위==',big:'563억',sub:'분기 매출 · 1,720개 상권 중 1위',rows:'',nar:'그래도 서현역 한식 매출은 분기 563억, 경기도 1위입니다. 다만 점포는 늘고 매출은 줄었어요.',tts:'그래도 서현역 한식 매출은 분기 오백육십삼억, 경기도 일 위입니다. 다만 점포는 늘고 매출은 줄었어요.',src:'경기도시장상권진흥원 추정매출 2025.3Q'},
- {kind:'outro',dur:6,head:'오르는 업종 자리,\n==따로 정리해 드립니다==',big:'',sub:'프로필 링크 · 문자 “서현역 리포트”',rows:'',nar:'업종별 전체 리포트가 필요하면 프로필 링크로 문의 주세요.',tts:'',src:'자료: 경기도시장상권진흥원 (추정치)'}
+const STYLE0='플랫 벡터 일러스트, 남색·파랑 위주의 차분한 색, 부드러운 빛, 인물은 얼굴 없는 실루엣, 실제 상호·로고·글자 없음, 세로 9:16, 주요 피사체는 화면 가운데(위 14%·아래 22%는 비워두기)';
+const SAMPLE={title:'서현역 헬스장 매출 +89%',series:'동네 숫자',style:STYLE0,dim:55,cuts:[
+ {kind:'hook',dur:5,head:'서현역 ==헬스장== 매출',big:'+89%',sub:'1년 만에',rows:'',nar:'서현역 헬스장 매출, 1년 만에 89% 늘었습니다.',tts:'서현역 헬스장 매출, 일 년 만에 팔십구 퍼센트 늘었습니다.',src:SRC,img:'저녁 무렵 신도시 역 앞 상가 건물, 2층 통유리 헬스장 안에서 운동하는 사람들의 실루엣, 위로 뻗은 파란 빛줄기'},
+ {kind:'number',dur:7,head:'서현 일대 ==전체 매출==',big:'−1.8%',sub:'경기도 상권 절반은 −4.8% 이상 감소',rows:'',nar:'서현 일대 전체 매출은 1.8% 줄었습니다. 경기도 상권 절반이 4.8% 넘게 빠진 걸 보면 선방이죠.',tts:'서현 일대 전체 매출은 일 점 팔 퍼센트 줄었습니다. 경기도 상권 절반이 사 점 팔 퍼센트 넘게 빠진 걸 보면 선방이죠.',src:SRC,img:'위에서 내려다본 신도시 역세권 상가 거리 전경, 블록마다 불 켜진 상점들, 차분한 밤 분위기'},
+ {kind:'bars',dur:8,head:'오른 업종: ==병원 · 운동 · 미용==',big:'',sub:'최근 1년 추정매출 증감',rows:'헬스장|+89.0%\n피부미용|+38.7%\n제과점|+38.0%\n동물병원|+34.9%\n한의원|+27.3%',nar:'오른 업종은 헬스장, 피부미용, 제과점, 동물병원, 한의원 순입니다.',tts:'',src:SRC,img:'밝은 상가 건물 단면 일러스트: 헬스장, 피부관리실, 빵집, 동물병원, 한의원이 층마다 들어선 모습'},
+ {kind:'bars',dur:7,head:'내린 업종: ==저녁 상권 · 학원==',big:'',sub:'최근 1년 추정매출 증감',rows:'생맥주 전문점|−29.4%\n외국어학원|−24.1%\n노래연습장|−24.0%\n중식|−22.8%',nar:'반대로 생맥주집과 노래방, 외국어학원은 20% 넘게 줄었습니다.',tts:'반대로 생맥주집과 노래방, 외국어학원은 이십 퍼센트 넘게 줄었습니다.',src:SRC,img:'늦은 밤 불 꺼진 호프집과 노래방 간판이 있는 골목, 빈 의자와 조용한 거리'},
+ {kind:'number',dur:8,head:'그래도 한식은 ==경기도 1위==',big:'563억',sub:'분기 매출 · 1,720개 상권 중 1위',rows:'',nar:'그래도 서현역 한식 매출은 분기 563억, 경기도 1위입니다. 다만 점포는 늘고 매출은 줄었어요.',tts:'그래도 서현역 한식 매출은 분기 오백육십삼억, 경기도 일 위입니다. 다만 점포는 늘고 매출은 줄었어요.',src:'경기도시장상권진흥원 추정매출 2025.3Q',img:'따뜻한 조명의 한식당 거리, 김이 오르는 국밥과 반찬 상차림 실루엣, 붐비지만 경쟁이 느껴지는 나란한 간판들'},
+ {kind:'outro',dur:6,head:'오르는 업종 자리,\n==따로 정리해 드립니다==',big:'',sub:'프로필 링크 · 문자 “서현역 리포트”',rows:'',nar:'업종별 전체 리포트가 필요하면 프로필 링크로 문의 주세요.',tts:'',src:'자료: 경기도시장상권진흥원 (추정치)',img:'아침 햇살이 드는 신도시 역 앞 광장과 상가 건물, 앞으로 걸어가는 사람들, 희망적인 분위기'}
 ]};
-const blank=()=>({kind:'text',dur:5,head:'',big:'',sub:'',rows:'',nar:'',tts:'',src:''});
+const blank=()=>({kind:'text',dur:5,head:'',big:'',sub:'',rows:'',nar:'',tts:'',src:'',img:''});
 let P, sel=0, media={}, t=0, playing=false, last=0, rec=null;
 const uid=()=>Math.random().toString(36).slice(2,9);
 const fixIds=p=>{p.cuts.forEach(c=>c.id=c.id||uid());return p};
@@ -200,7 +208,7 @@ function bg(c,lt){
     const iw=m.isV?m.el.videoWidth:m.el.naturalWidth,ih=m.isV?m.el.videoHeight:m.el.naturalHeight;
     const z=Math.max(W/iw,H/ih)*(1+0.06*Math.min(1,lt/(+c.dur||1)));
     g.drawImage(m.el,(W-iw*z)/2,(H-ih*z)/2,iw*z,ih*z);
-    g.fillStyle='rgba(6,10,18,.62)';g.fillRect(0,0,W,H);
+    g.fillStyle=`rgba(6,10,18,${(P.dim??62)/100})`;g.fillRect(0,0,W,H);
   }else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,C.bg1);gr.addColorStop(1,C.bg2);g.fillStyle=gr;g.fillRect(0,0,W,H);
     g.strokeStyle='rgba(255,255,255,.04)';g.lineWidth=2;for(let y=TOP;y<BOT;y+=120){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
 }
@@ -294,6 +302,13 @@ async function saveFile(name,blob){
 const fname=ext=>(P.title||'shorts').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,40)+ext;
 const ts=s=>{const ms=Math.round(s*1000),h=Math.floor(ms/36e5),m=Math.floor(ms/6e4)%60,se=Math.floor(ms/1e3)%60;return[h,m,se].map(x=>String(x).padStart(2,'0')).join(':')+','+String(ms%1000).padStart(3,'0')};
 function srt(){let s=0,n=1,o='';P.cuts.forEach(c=>{captionTimes(c,s).forEach(x=>{o+=`${n++}\n${ts(x.s)} --> ${ts(x.e)}\n${x.text}\n\n`});s+=+c.dur||0});return o}
+function imgReq(){
+  const style=P.style||STYLE0;
+  return{kind:'shorts-image-request',version:1,title:P.title||'',size:'1080x1920',aspect:'9:16',style,
+    rules:['이미지 안에 글자·숫자·로고·실제 상호를 넣지 않는다 (글자는 편집기가 위에 얹음)','세로 1080x1920 PNG','위 260px·아래 420px에는 중요한 피사체를 두지 않는다','실존 인물 얼굴을 그리지 않는다'],
+    cuts:P.cuts.map((c,i)=>({file:'cut'+String(i+1).padStart(2,'0')+'.png',cut:i+1,screen:KIND[c.kind],scene:c.img||'',
+      on_screen_text:[c.head,c.big].filter(Boolean).join(' / ').replace(/==/g,''),narration:c.nar,
+      prompt:c.img?`${c.img}. 스타일: ${style}. 글자·숫자·로고 없음.`:''}))}}
 function ttsDoc(){return P.cuts.map((c,i)=>`[컷 ${i+1} · ${KIND[c.kind]} · ${c.dur}초]\n${c.tts||c.nar}`).join('\n\n')}
 async function exportVideo(){
   if(rec)return;if(!window.MediaRecorder||!cv.captureStream){msg('이 브라우저는 영상 녹화를 지원하지 않습니다. 크롬이나 엣지에서 열어 주세요.');return}
@@ -313,10 +328,11 @@ function list(){
   checks()}
 function fill(){
   const c=P.cuts[sel];$('iN').textContent=sel+1;
-  for(const k of['kind','dur','head','big','sub','rows','nar','tts','src'])$(k).value=c[k]??'';
+  for(const k of['kind','dur','head','big','sub','rows','nar','tts','src','img'])$(k).value=c[k]??'';
   $('gBig').classList.toggle('hide',!['hook','number'].includes(c.kind));
   $('gRows').classList.toggle('hide',!['bars','compare'].includes(c.kind));
-  $('mName').textContent=media[c.id]?media[c.id].name:''}
+  $('mName').textContent=media[c.id]?media[c.id].name:'';
+  if(document.activeElement!==$('style'))$('style').value=P.style??STYLE0;$('dim').value=P.dim??62;$('dimV').textContent=(P.dim??62)+'%'}
 function seekCut(i){let s=0;for(let j=0;j<i;j++)s+=+P.cuts[j].dur||0;t=s+0.9}
 function checks(){
   const T=total(),c0=P.cuts[0]||{},out=[];
@@ -336,7 +352,7 @@ function readNum(s){return s.replace(/([+−-])?(\d[\d,]*)(?:\.(\d+))?\s*(%|퍼�
   return w+(u=='%'?' 퍼센트':u||'')})}
 function bind(){
   $('cuts').onclick=e=>{const li=e.target.closest('li');if(!li)return;sel=+li.dataset.i;seekCut(sel);list();fill();draw()};
-  for(const k of['kind','dur','head','big','sub','rows','nar','tts','src'])$(k).addEventListener('input',()=>{const c=P.cuts[sel];c[k]=k=='dur'?Math.max(0.5,+$(k).value||0):$(k).value;if(k=='kind')fill();save();list();draw()});
+  for(const k of['kind','dur','head','big','sub','rows','nar','tts','src','img'])$(k).addEventListener('input',()=>{const c=P.cuts[sel];c[k]=k=='dur'?Math.max(0.5,+$(k).value||0):$(k).value;if(k=='kind')fill();save();list();draw()});
   $('title').oninput=()=>{P.title=$('title').value;save()};
   $('cAdd').onclick=()=>{P.cuts.splice(sel+1,0,Object.assign(blank(),{id:uid()}));sel++;save();list();fill();seekCut(sel);draw()};
   $('cDup').onclick=()=>{P.cuts.splice(sel+1,0,Object.assign({},P.cuts[sel],{id:uid()}));sel++;save();list();fill();draw()};
@@ -355,9 +371,16 @@ function bind(){
   $('bSample').onclick=()=>{P=fixIds(JSON.parse(JSON.stringify(SAMPLE)));sel=0;t=.9;$('title').value=P.title;save();list();fill();draw()};
   $('bJson').onclick=()=>saveFile(fname('.json'),new Blob([JSON.stringify(P,null,2)],{type:'application/json'}));
   $('bSrt').onclick=()=>saveFile(fname('.srt'),new Blob([srt()],{type:'text/plain'}));
+  $('bImgReq').onclick=()=>{const r=imgReq(),miss=r.cuts.filter(c=>!c.scene).map(c=>c.cut);
+    saveFile(fname('_그림요청.json'),new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));if(miss.length)setTimeout(()=>msg('그림 설명이 빈 컷: '+miss.join(', ')+' (그 컷은 그림 없이 배경색)'),1500)};
+  $('fImgs').onchange=e=>{let n=0;for(const f of e.target.files){const m=f.name.match(/cut[ _-]?0*(\d+)/i)||f.name.match(/^0*(\d+)/);const i=m?+m[1]-1:-1;
+      if(i>=0&&i<P.cuts.length){attach(P.cuts[i].id,f);dbPut(P.cuts[i].id,f);n++}}
+    msg(n?`그림 ${n}장을 컷에 넣었습니다.`:'파일 이름에서 컷 번호를 못 찾았습니다 (cut01.png 형식).');list();fill();draw();e.target.value=''};
+  $('style').oninput=()=>{P.style=$('style').value;save()};
+  $('dim').oninput=()=>{P.dim=+$('dim').value;$('dimV').textContent=P.dim+'%';save();draw()};
   $('bTts').onclick=()=>saveFile(fname('_읽기원고.txt'),new Blob([ttsDoc()],{type:'text/plain'}));
   $('fJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const cs=j.cuts||j.scenes||[];
-    if(!cs.length)throw 0;P={title:j.title||'',series:j.series||'동네 숫자',cuts:cs.map(c=>Object.assign(blank(),{kind:KIND[c.kind]?c.kind:'text',dur:+(c.dur||c.duration||c.seconds)||6,head:c.head||c.title||c.text||'',big:c.big||c.number||c.value||'',sub:c.sub||c.subtitle||c.label||'',rows:c.rows||'',nar:c.nar||c.narration||c.caption||'',tts:c.tts||'',src:c.src||c.source||j.source||'',id:uid()}))};
+    if(!cs.length)throw 0;P={title:j.title||'',series:j.series||'동네 숫자',cuts:cs.map(c=>Object.assign(blank(),{kind:KIND[c.kind]?c.kind:'text',dur:+(c.dur||c.duration||c.seconds)||6,head:c.head||c.title||c.text||'',big:c.big||c.number||c.value||'',sub:c.sub||c.subtitle||c.label||'',rows:c.rows||'',nar:c.nar||c.narration||c.caption||'',tts:c.tts||'',src:c.src||c.source||j.source||'',img:c.img||c.image||c.image_prompt||c.scene||'',id:uid()}))};if(j.style)P.style=j.style;if(j.dim!=null)P.dim=j.dim;
     sel=0;t=.9;$('title').value=P.title;save();list();fill();draw();msg('불러왔습니다: '+f.name)}catch(er){msg('이 JSON은 읽을 수 없습니다.')}e.target.value=''};
   $('bExport').onclick=()=>rec?stop():exportVideo();
   document.addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();play()}});
