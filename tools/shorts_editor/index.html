@@ -157,7 +157,8 @@ function attach(id,file){
   if(!file){delete media[id];return}
   const url=URL.createObjectURL(file),isV=file.type.startsWith('video');
   const el=isV?Object.assign(document.createElement('video'),{muted:true,playsInline:true,loop:true,src:url}):Object.assign(new Image(),{src:url});
-  el.onload=el.onloadeddata=()=>draw();
+  el.onload=el.onloadeddata=()=>{try{const c=document.createElement('canvas');c.width=24;c.height=42;const x=c.getContext('2d');x.drawImage(el,0,0,24,42);
+    const d=x.getImageData(0,0,24,42).data;let L=0;for(let i=0;i<d.length;i+=4)L+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;if(media[id])media[id].lum=L/(d.length/4)}catch(e){}draw()};
   media[id]={el,url,isV,name:file.name||'배경'};
 }
 
@@ -208,7 +209,7 @@ function bg(c,lt){
     const iw=m.isV?m.el.videoWidth:m.el.naturalWidth,ih=m.isV?m.el.videoHeight:m.el.naturalHeight;
     const z=Math.max(W/iw,H/ih)*(1+0.06*Math.min(1,lt/(+c.dur||1)));
     g.drawImage(m.el,(W-iw*z)/2,(H-ih*z)/2,iw*z,ih*z);
-    g.fillStyle=`rgba(6,10,18,${(P.dim??62)/100})`;g.fillRect(0,0,W,H);
+    const base=(P.dim??62)/100,lum=m.lum??.3;g.fillStyle=`rgba(6,10,18,${Math.min(.9,base+Math.max(0,lum-.3)*.9)})`;g.fillRect(0,0,W,H);
   }else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,C.bg1);gr.addColorStop(1,C.bg2);g.fillStyle=gr;g.fillRect(0,0,W,H);
     g.strokeStyle='rgba(255,255,255,.04)';g.lineWidth=2;for(let y=TOP;y<BOT;y+=120){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}}
 }
@@ -305,7 +306,7 @@ function srt(){let s=0,n=1,o='';P.cuts.forEach(c=>{captionTimes(c,s).forEach(x=>
 function imgReq(){
   const style=P.style||STYLE0;
   return{kind:'shorts-image-request',version:1,title:P.title||'',size:'1080x1920',aspect:'9:16',style,
-    rules:['이미지 안에 글자·숫자·로고·실제 상호를 넣지 않는다 (글자는 편집기가 위에 얹음)','세로 1080x1920 PNG','위 260px·아래 420px에는 중요한 피사체를 두지 않는다','실존 인물 얼굴을 그리지 않는다'],
+    rules:['이미지 안에 글자·숫자·로고·실제 상호를 넣지 않는다 (글자는 편집기가 위에 얹음)','세로 1080x1920 PNG','위 260px·아래 420px에는 중요한 피사체를 두지 않는다','실존 인물 얼굴을 그리지 않는다','전체적으로 어둡고 차분한 톤 (흰 글자가 위에 얹힘), 밝은 흰 배경 피하기'],
     cuts:P.cuts.map((c,i)=>({file:'cut'+String(i+1).padStart(2,'0')+'.png',cut:i+1,screen:KIND[c.kind],scene:c.img||'',
       on_screen_text:[c.head,c.big].filter(Boolean).join(' / ').replace(/==/g,''),narration:c.nar,
       prompt:c.img?`${c.img}. 스타일: ${style}. 글자·숫자·로고 없음.`:''}))}}

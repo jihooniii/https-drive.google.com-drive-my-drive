@@ -12,7 +12,7 @@ const style = P.style || '';
 const req = {
   kind: 'shorts-image-request', version: 1, title: P.title || '', size: '1080x1920', aspect: '9:16', style,
   rules: ['이미지 안에 글자·숫자·로고·실제 상호를 넣지 않는다 (글자는 편집기가 위에 얹음)', '세로 1080x1920 PNG',
-    '위 260px·아래 420px에는 중요한 피사체를 두지 않는다', '실존 인물 얼굴을 그리지 않는다'],
+    '위 260px·아래 420px에는 중요한 피사체를 두지 않는다', '실존 인물 얼굴을 그리지 않는다','전체적으로 어둡고 차분한 톤 (흰 글자가 위에 얹힘), 밝은 흰 배경 피하기'],
   cuts: P.cuts.map((c, i) => ({
     file: 'cut' + String(i + 1).padStart(2, '0') + '.png', cut: i + 1, screen: KIND[c.kind] || c.kind, scene: c.img || '',
     on_screen_text: [c.head, c.big].filter(Boolean).join(' / ').replace(/==/g, ''), narration: c.nar,
