@@ -8,3 +8,8 @@
 - 그다음 `node tools/shorts_editor/make_request.mjs shorts/EP###_제목` → `그림요청.json` 생성, 커밋·푸시
 - 그림 생성 규칙은 `AGENTS.md`(Codex용)에 있다. 그림 스타일을 바꾸려면 episode.json의 `style`만 고친다
 - 그림은 Claude가 직접 만든다: `NODE_USE_ENV_PROXY=1 node tools/shorts_editor/make_images.mjs shorts/EP###_제목` (OpenAI 키는 클라우드 환경 「my-drive 블로그·쇼츠」에 저장됨, 값은 볼 수 없음). 결과 `images/cutNN.png` 확인 후 커밋·푸시. 실패하면 Codex(AGENTS.md)나 Canva로 대신
+
+## Codex(ChatGPT 구독)와 협업 — `협업/README.md`
+- Codex에 맡길 일(그림 생성, ChatGPT로 하던 작업)은: `codex` MCP 도구가 보이면 직접 호출하고 결과를 받아 이어서 작업한다 (컴퓨터에서 연 Claude만 해당)
+- 도구가 없으면(클라우드·휴대폰): `협업/요청/YYYY-MM-DD_제목.md`를 형식대로 쓰고 push → 한지훈에게 "Codex에게 '협업 요청 처리해줘'라고 해주세요"라고 안내
+- "Codex 결과 확인해줘"를 들으면 pull 후 `협업/결과/`와 결과물을 확인해 이어서 작업
